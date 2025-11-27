@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Recommendation Chatbot</title>
+    <!-- Immediately apply theme before any content loads to prevent flash -->
+    <script>
+      // Consistent theme handling across all pages
+      (function () {
+        const savedTheme =
+          localStorage.getItem("theme") ||
+          localStorage.getItem("darkMode") ||
+          localStorage.getItem("bookieboyTheme");
+        const isDark = savedTheme === "dark" || savedTheme === "true";
+        document.documentElement.classList.toggle("dark", isDark);
+        document.querySelector("html").classList.toggle("dark", isDark);
+        if (isDark) {
+          document.body
+            ? document.body.classList.add("dark")
+            : window.addEventListener("DOMContentLoaded", () =>
+                document.body.classList.add("dark")
+              );
+        } else {
+          document.body
+            ? document.body.classList.remove("dark")
+            : window.addEventListener("DOMContentLoaded", () =>
+                document.body.classList.remove("dark")
+              );
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="js/shared_theme.js"></script>
+    <style>
+      :root {
+        --primary-blue: #0066ff;
+        --primary-yellow: #e6ff00;
+        --primary-green: #19c37d;
+        --dark-bg: #343541;
+        --darker-bg: #202123;
+        --chat-input: #40414f;
+        --border-color: #565869;
+
+        /* Light mode colors */
+        --light-bg: #f7f7f8;
+        --light-sidebar: #ececf1;
+        --light-input: #ffffff;
+        --light-border: #e5e5e7;
+        --light-text: #374151;
+        --light-text-secondary: #6b7280;
+        --light-chat-user: #f7f7f8;
+        --light-chat-bot: #ffffff;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Space Grotesk", sans-serif;
+      }
+
+      body {
+        font-family: "Space Grotesk", sans-serif;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      body.dark {
+        background: var(--dark-bg);
+        color: #fff;
+      }
+
+      body:not(.dark) {
+        background: var(--light-bg);
+        color: var(--light-text);
+      }
+
+      /* Dark mode specific styles */
+      body.dark .sidebar {
+        background: var(--darker-bg);
+        border-color: #444654;
+      }
+
+      body.dark .chat-header,
+      body.dark .chat-input-container {
+        background: var(--dark-bg);
+        border-color: #444654;
+      }
+
+      body.dark .chat-input {
+        background: var(--chat-input);
+        border-color: var(--border-color);
+        color: white;
+      }
+
+      body.dark .user {
+        background: var(--dark-bg);
+      }
+
+      body.dark .bot {
+        background: #444654;
+      }
+
+      body.dark #chat-log,
+      body.dark #filter-section {
+        background: var(--dark-bg);
+      }
+
+      body.dark button.sidebar-btn {
+        color: white;
+      }
+
+      body.dark button.sidebar-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      /* Light mode specific styles */
+      body:not(.dark) .sidebar {
+        background: var(--light-sidebar);
+        border-color: var(--light-border);
+        color: var(--light-text);
+      }
+
+      body:not(.dark) .sidebar h1 {
+        color: var(--primary-blue);
+      }
+
+      body:not(.dark) .chat-header,
+      body:not(.dark) .chat-input-container {
+        background: white;
+        border-color: var(--light-border);
+      }
+
+      body:not(.dark) .chat-header h2 {
+        color: var(--primary-blue);
+      }
+
+      body:not(.dark) .chat-input {
+        background: var(--light-input);
+        border-color: var(--light-border);
+        color: var(--light-text);
+      }
+
+      body:not(.dark) .user {
+        background: var(--light-chat-user);
+        border-bottom: 1px solid var(--light-border);
+        color: var(--light-text);
+      }
+
+      body:not(.dark) .bot {
+        background: var(--light-chat-bot);
+        border-bottom: 1px solid var(--light-border);
+        color: var(--light-text);
+      }
+
+      body:not(.dark) #chat-log,
+      body:not(.dark) #filter-section {
+        background: var(--light-bg);
+      }
+
+      body:not(.dark) .theme-switch {
+        background: #e5e7eb;
+      }
+
+      body:not(.dark) .theme-switch i {
+        color: var(--light-text);
+      }
+
+      body:not(.dark) #restartChatBtn,
+      body:not(.dark) #filterModeBtn,
+      body:not(.dark) #chatModeBtn {
+        color: var(--light-text);
+      }
+
+      body:not(.dark) #restartChatBtn:hover,
+      body:not(.dark) #filterModeBtn:hover,
+      body:not(.dark) #chatModeBtn:hover {
+        background: rgba(0, 0, 0, 0.05);
+      }
+
+      body:not(.dark) .active-mode-btn {
+        background: rgba(0, 102, 255, 0.1);
+        color: var(--primary-blue) !important;
+      }
+
+      body:not(.dark) label {
+        color: var(--light-text);
+      }
+
+      body:not(.dark) select,
+      body:not(.dark) input[type="text"] {
+        background: white;
+        border: 1px solid var(--light-border);
+        color: var(--light-text);
+      }
+
+      body:not(.dark) .suggestion-item {
+        background: white;
+        color: var(--light-text);
+        border: 1px solid var(--light-border);
+      }
+
+      body:not(.dark) .typing-indicator span {
+        background: var(--light-text-secondary);
+      }
+
+      body:not(.dark) #send-btn {
+        background: var(--primary-green);
+        color: white;
+      }
+
+      /* Transitions and Animations */
+      .transition-all {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      /* Animation keyframes */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes pulse {
+        0% {
+          opacity: 0.6;
+        }
+        50% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0.6;
+        }
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(-20px);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      /* Elements with animations */
+      .animate-fade-in {
+        animation: fadeIn 0.5s ease forwards;
+      }
+
+      .animate-pulse {
+        animation: pulse 1.5s infinite ease-in-out;
+      }
+
+      .animate-slide-in {
+        animation: slideIn 0.3s ease forwards;
+      }
+
+      /* Restart button icon animation */
+      @keyframes spinIcon {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .icon-spin {
+        animation: spinIcon 0.8s linear;
+        display: inline-block;
+      }
+
+      /* Sidebar styling */
+      .sidebar-btn {
+        transition: all 0.2s ease;
+      }
+
+      .sidebar-btn:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+
+      /* Chat bubbles */
+      .chat-bubble {
+        padding: 1rem 1.5rem;
+        margin-bottom: 0;
+        line-height: 1.6;
+        animation: fadeIn 0.5s ease forwards;
+        position: relative;
+        max-width: 90%;
+      }
+
+      .user {
+        background: var(--dark-bg);
+        border-radius: 0;
+        margin: 0 auto;
+        width: 100%;
+        padding: 2rem max(1.5rem, 10%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .bot {
+        background: #444654;
+        border-radius: 0;
+        width: 100%;
+        margin: 0 auto;
+        padding: 2rem max(1.5rem, 10%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .chat-bubble-content {
+        max-width: 48rem;
+        margin: 0 auto;
+      }
+
+      /* Input styling */
+      .chat-input {
+        background: var(--chat-input);
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+        color: white;
+        font-size: 1rem;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .chat-input:focus {
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 2px rgba(25, 195, 125, 0.3);
+        outline: none;
+      }
+
+      /* Button styling */
+      .send-btn {
+        background: var(--primary-green);
+        color: white;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+      }
+
+      .send-btn:hover {
+        background: #15a36a;
+        transform: translateY(-2px);
+      }
+
+      .send-btn:disabled {
+        background: #2a2b32;
+        color: #5f6368;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      /* Theme switch */
+      .theme-switch {
+        width: 40px;
+        height: 40px;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.3s ease;
+        background: rgba(255, 255, 255, 0.1);
+        margin: 0 auto;
+      }
+
+      .theme-switch:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .theme-switch i {
+        font-size: 1.25rem;
+        color: white;
+      }
+
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #555;
+        border-radius: 10px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: #888;
+      }
+
+      /* Typing indicator */
+      .typing-indicator {
+        display: inline-flex;
+        align-items: center;
+        margin: 0 auto;
+      }
+
+      .typing-indicator span {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin-right: 3px;
+        background: white;
+        border-radius: 50%;
+        animation: pulse 1s infinite;
+        opacity: 0.6;
+      }
+
+      .typing-indicator span:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .typing-indicator span:nth-child(3) {
+        animation-delay: 0.4s;
+        margin-right: 0;
+      }
+
+      /* Suggestion item styling */
+      .suggestion-item {
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        background: var(--chat-input);
+        border: 1px solid var(--border-color);
+        color: white;
+        font-size: 1rem;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+      }
+
+      .suggestion-item:hover {
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 2px rgba(25, 195, 125, 0.3);
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen bg-light-bg dark:bg-dark-bg transition-colors duration-500"
+  >
+    <div class="fixed top-6 right-6 flex items-center gap-6 z-50">
+      <a
+        href="library_search.php"
+        class="flex items-center gap-2 px-6 py-3 bg-black text-white rounded-full hover:bg-gray-800 transition-colors"
+      >
+        <i class="ri-arrow-left-line text-lg"></i>
+        <span>Back to Library</span>
+      </a>
+    </div>
+    <div class="flex h-screen">
+      <div class="sidebar w-64 border-r border-gray-800 flex flex-col h-full">
+        <div class="p-4 border-b border-gray-800">
+          <h1 class="text-xl font-bold">BookieBoy</h1>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4 px-3">
+          <button
+            id="restartChatBtn"
+            class="sidebar-btn w-full flex items-center gap-2 p-3 rounded transition-all mb-2"
+          >
+            <i id="restartIcon" class="ri-restart-line"></i> Restart Chat
+          </button>
+          <div class="border-b border-gray-700 my-3"></div>
+          <div class="py-2 px-3 text-sm text-gray-400">Chat modes</div>
+          <button
+            id="filterModeBtn"
+            class="sidebar-btn w-full text-left flex items-center gap-2 p-3 rounded transition-all mb-1"
+          >
+            <i class="ri-filter-3-line"></i> Filter-based
+          </button>
+          <button
+            id="chatModeBtn"
+            class="sidebar-btn w-full text-left flex items-center gap-2 p-3 rounded transition-all active-mode-btn"
+          >
+            <i class="ri-chat-3-line"></i> Chatbot
+          </button>
+        </div>
+        <div class="p-4 mt-auto">
+          <div class="theme-switch" id="theme-toggle" title="Toggle theme">
+            <i class="ri-moon-line" id="themeIcon"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 flex flex-col h-full bg-[#343541]">
+        <div
+          class="chat-header px-6 py-4 border-b border-gray-800 bg-[#343541]"
+        >
+          <h2 class="text-xl font-bold text-white">
+            Bookie Book Recommendation's
+          </h2>
+        </div>
+
+        <div
+          id="mode-transition-container"
+          class="flex-1 flex relative overflow-hidden"
+        >
+          <div
+            id="filter-section"
+            class="absolute inset-0 opacity-0 transition-all duration-500 transform translate-x-full flex-1 overflow-y-auto p-6 bg-[#343541]"
+          >
+            <form id="filter-form" class="max-w-2xl mx-auto">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                  <label class="block text-sm font-medium mb-2 text-gray-300"
+                    >Genre</label
+                  >
+                  <select
+                    class="w-full bg-[#40414f] border border-gray-700 rounded-lg p-3 text-white"
+                    id="genre"
+                  >
+                    <option value="">Select Genre</option>
+                    <option value="Mystery">Mystery</option>
+                    <option value="Fantasy">Fantasy</option>
+                    <option value="Science Fiction">Science Fiction</option>
+                    <option value="Romance">Romance</option>
+                    <option value="Thriller">Thriller</option>
+                    <option value="Biography">Biography</option>
+                    <option value="History">History</option>
+                    <option value="Self-help">Self-help</option>
+                    <option value="Young Adult">Young Adult</option>
+                    <option value="Children">Children</option>
+                    <option value="Non-fiction">Non-fiction</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium mb-2 text-gray-300"
+                    >Preferred Author</label
+                  >
+                  <input
+                    class="w-full bg-[#40414f] border border-gray-700 rounded-lg p-3 text-white"
+                    type="text"
+                    id="author"
+                    placeholder="e.g., J.K. Rowling, Agatha Christie"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium mb-2 text-gray-300"
+                    >Book Length</label
+                  >
+                  <select
+                    class="w-full bg-[#40414f] border border-gray-700 rounded-lg p-3 text-white"
+                    id="length"
+                  >
+                    <option value="">Select Length</option>
+                    <option value="Short">Short (under 200 pages)</option>
+                    <option value="Medium">Medium (200-400 pages)</option>
+                    <option value="Long">Long (400+ pages)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium mb-2 text-gray-300"
+                    >Language</label
+                  >
+                  <select
+                    class="w-full bg-[#40414f] border border-gray-700 rounded-lg p-3 text-white"
+                    id="language"
+                  >
+                    <option value="">Select Language</option>
+                    <option value="English">English</option>
+                    <option value="Hindi">Hindi</option>
+                    <option value="Spanish">Spanish</option>
+                    <option value="French">French</option>
+                    <option value="German">German</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium mb-2 text-gray-300"
+                    >Age Group</label
+                  >
+                  <select
+                    class="w-full bg-[#40414f] border border-gray-700 rounded-lg p-3 text-white"
+                    id="age"
+                  >
+                    <option value="">Select Age Group</option>
+                    <option value="Children">Children (0-12)</option>
+                    <option value="Teen">Teen (13-18)</option>
+                    <option value="Young Adult">Young Adult (18-25)</option>
+                    <option value="Adult">Adult (25+)</option>
+                    <option value="All Ages">All Ages</option>
+                  </select>
+                </div>
+              </div>
+              <button
+                type="submit"
+                class="w-full bg-[#19c37d] hover:bg-[#15a36a] text-white font-medium py-3 px-6 rounded-lg transition duration-300"
+              >
+                <i class="ri-search-line mr-2"></i> Find Books
+              </button>
+            </form>
+            <div
+              id="filter-result"
+              class="mt-6 text-center font-medium text-white"
+            ></div>
+          </div>
+
+          <div
+            id="chatbot-section"
+            class="absolute inset-0 opacity-1 transition-all duration-500 transform translate-x-0 flex-1 flex flex-col"
+          >
+            <div
+              id="chat-log"
+              class="flex-1 overflow-y-auto p-6 space-y-6 bg-[#343541]"
+            ></div>
+
+            <div
+              class="chat-input-container p-4 border-t border-gray-800 bg-[#343541]"
+            >
+              <form id="chat-form" class="flex max-w-3xl mx-auto">
+                <input
+                  id="chat-input"
+                  class="flex-1 bg-[#40414f] border border-gray-700 rounded-lg p-3 text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-[#19c37d]"
+                  type="text"
+                  placeholder="Ask for book suggestions..."
+                  autocomplete="off"
+                  required
+                />
+                <button
+                  id="send-btn"
+                  class="ml-2 bg-[#19c37d] hover:bg-[#15a36a] text-white rounded-lg p-3 transition duration-300"
+                  type="submit"
+                >
+                  <i class="ri-send-plane-fill"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const GEMINI_API_KEY = "AIzaSyDc722KAZBk9hi4C6_CL5NZhoqt_hst19M";
+      const GEMINI_API_URL =
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+
+      const chatForm = document.getElementById("chat-form");
+      const chatInput = document.getElementById("chat-input");
+      const sendBtn = document.getElementById("send-btn");
+      const chatLog = document.getElementById("chat-log");
+      const filterForm = document.getElementById("filter-form");
+      const filterResult = document.getElementById("filter-result");
+      const filterModeBtn = document.getElementById("filterModeBtn");
+      const chatModeBtn = document.getElementById("chatModeBtn");
+      const chatbotSection = document.getElementById("chatbot-section");
+      const filterSection = document.getElementById("filter-section");
+      const restartChatBtn = document.getElementById("restartChatBtn");
+
+      let isChatMode = true;
+
+      function scrollToBottom() {
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+
+      restartChatBtn.addEventListener("click", () => {
+        if (restartChatBtn.disabled) return;
+        restartChatBtn.disabled = true;
+
+        chatLog.innerHTML = "";
+        conversationInProgress = false;
+
+        const restartIcon = document.getElementById("restartIcon");
+        restartIcon.classList.add("icon-spin");
+
+        setTimeout(() => {
+          restartIcon.classList.remove("icon-spin");
+
+          appendBubble(
+            "Hi there! I'm BookieBoy, your AI book recommendation assistant. How can I help you find your next great read?",
+            "bot"
+          );
+
+          setTimeout(() => {
+            try {
+              const suggestionContainer = document.createElement("div");
+              suggestionContainer.className =
+                "flex flex-wrap gap-2 mt-4 animate-fade-in";
+
+              const randomFaqs = getRandomItems(faqs, 3);
+              randomFaqs.forEach((faq) => {
+                const suggestionEl = document.createElement("div");
+                suggestionEl.className =
+                  "suggestion-item px-4 py-3 bg-[#40414f] hover:bg-[#19c37d] hover:text-white text-sm rounded-xl cursor-pointer transition-all border border-gray-600 flex items-center";
+                suggestionEl.innerHTML = `<i class="ri-chat-1-line mr-2"></i>${faq}`;
+                suggestionEl.onclick = () => {
+                  chatInput.value = faq;
+                  chatForm.dispatchEvent(new Event("submit"));
+                };
+                suggestionContainer.appendChild(suggestionEl);
+              });
+              chatLog.appendChild(suggestionContainer);
+              scrollToBottom();
+            } catch (error) {
+              console.error("Error adding suggestions:", error);
+            }
+
+            restartChatBtn.disabled = false;
+          }, 500);
+        }, 800);
+
+        if (!isChatMode) {
+          chatModeBtn.click();
+        }
+      });
+
+      window.addEventListener("DOMContentLoaded", () => {
+        chatModeBtn.classList.add("active-mode-btn");
+
+        setTimeout(() => {
+          appendBubble(
+            "Hi there! I'm BookieBoy, your AI book recommendation assistant. How can I help you find your next great read?",
+            "bot"
+          );
+
+          setTimeout(() => {
+            const suggestionContainer = document.createElement("div");
+            suggestionContainer.className =
+              "flex flex-wrap gap-2 mt-4 animate-fade-in";
+
+            const randomFaqs = getRandomItems(faqs, 3);
+            randomFaqs.forEach((faq) => {
+              const suggestionEl = document.createElement("div");
+              suggestionEl.className =
+                "suggestion-item px-4 py-3 bg-[#40414f] hover:bg-[#19c37d] hover:text-white text-sm rounded-xl cursor-pointer transition-all border border-gray-600 flex items-center";
+              suggestionEl.innerHTML = `<i class="ri-chat-1-line mr-2"></i>${faq}`;
+              suggestionEl.onclick = () => {
+                chatInput.value = faq;
+                chatForm.dispatchEvent(new Event("submit"));
+              };
+              suggestionContainer.appendChild(suggestionEl);
+            });
+            chatLog.appendChild(suggestionContainer);
+            scrollToBottom();
+          }, 500);
+        }, 300);
+      });
+
+      function isGreeting(text) {
+        const greetings = [
+          "hi",
+          "hello",
+          "hey",
+          "greetings",
+          "good morning",
+          "good afternoon",
+          "good evening",
+          "howdy",
+          "what's up",
+          "sup",
+          "hiya",
+        ];
+
+        const cleanedText = text
+          .toLowerCase()
+          .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "")
+          .trim();
+
+        for (const greeting of greetings) {
+          if (
+            cleanedText === greeting ||
+            cleanedText.startsWith(greeting + " ")
+          ) {
+            return true;
+          }
+        }
+
+        return false;
+      }
+
+      const themeSwitch = document.getElementById("theme-toggle");
+      const themeIcon = document.getElementById("themeIcon");
+
+      function setTheme(dark) {
+        if (dark) {
+          document.documentElement.classList.add("dark");
+          document.body.classList.add("dark");
+          themeIcon.classList.remove("ri-moon-line");
+          themeIcon.classList.add("ri-sun-line");
+          localStorage.setItem("darkMode", "true");
+          localStorage.setItem("theme", "dark");
+        } else {
+          document.documentElement.classList.remove("dark");
+          document.body.classList.remove("dark");
+          themeIcon.classList.remove("ri-sun-line");
+          themeIcon.classList.add("ri-moon-line");
+          localStorage.setItem("darkMode", "false");
+          localStorage.setItem("theme", "light");
+        }
+      }
+
+      themeSwitch.onclick = () => {
+        setTheme(!document.body.classList.contains("dark"));
+      };
+
+      const savedTheme = localStorage.getItem("theme");
+      const savedDarkMode = localStorage.getItem("darkMode");
+
+      if (savedTheme) {
+        setTheme(savedTheme === "dark");
+      } else if (savedDarkMode === "false") {
+        setTheme(false);
+      } else {
+        setTheme(true);
+      }
+
+      filterModeBtn.onclick = () => {
+        if (isChatMode) {
+          isChatMode = false;
+
+          chatbotSection.classList.remove("translate-x-0", "opacity-1");
+          chatbotSection.classList.add("translate-x-full", "opacity-0");
+
+          filterSection.classList.remove("translate-x-full", "opacity-0");
+          filterSection.classList.add("translate-x-0", "opacity-1");
+
+          filterModeBtn.classList.add("bg-[#2a2b32]", "active-mode-btn");
+          chatModeBtn.classList.remove("bg-[#2a2b32]", "active-mode-btn");
+        }
+      };
+
+      chatModeBtn.onclick = () => {
+        if (!isChatMode) {
+          isChatMode = true;
+
+          filterSection.classList.remove("translate-x-0", "opacity-1");
+          filterSection.classList.add("translate-x-full", "opacity-0");
+
+          chatbotSection.classList.remove("translate-x-full", "opacity-0");
+          chatbotSection.classList.add("translate-x-0", "opacity-1");
+
+          chatModeBtn.classList.add("bg-[#2a2b32]", "active-mode-btn");
+          filterModeBtn.classList.remove("bg-[#2a2b32]", "active-mode-btn");
+        }
+      };
+
+      chatModeBtn.click();
+
+      function showSpinner(target, msg = "Thinking...") {
+        target.innerHTML = `<div class="typing-indicator mx-auto my-4"><span></span><span></span><span></span></div>`;
+      }
+
+      function hideSpinner(target) {
+        target.innerHTML = "";
+      }
+
+      // Filter Form Submission with improved response parsing
+      filterForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!GEMINI_API_KEY) {
+          filterResult.innerHTML =
+            '<p class="text-red-500">Error: API Key is required.</p>';
+          return;
+        }
+
+        const genre = document.getElementById("genre").value;
+        const author = document.getElementById("author").value;
+        const length = document.getElementById("length").value;
+        const language = document.getElementById("language").value;
+        const age = document.getElementById("age").value;
+
+        if (!genre && !author && !length && !language && !age) {
+          filterResult.innerHTML =
+            '<p class="text-yellow-400">Please select at least one filter.</p>';
+          return;
+        }
+
+        showSpinner(filterResult);
+
+        let prompt =
+          "You are BookieBoy, an AI assistant specialized in book recommendations. ";
+        prompt +=
+          "I'm looking for book recommendations with the following criteria:\n";
+
+        if (genre) prompt += `- Genre: ${genre}\n`;
+        if (author) prompt += `- Author similar to: ${author}\n`;
+        if (length) prompt += `- Length: ${length}\n`;
+        if (language) prompt += `- Language: ${language}\n`;
+        if (age) prompt += `- Age Group: ${age}\n`;
+
+        prompt +=
+          "\nYou're in an ongoing conversation. Start with a brief, enthusiastic acknowledgment like 'Great choices!' or 'Fantastic taste!'. Then recommend EXACTLY 3 books that match these criteria. Format your response like this:\n";
+        prompt += "[Brief enthusiastic acknowledgment]\n\n";
+        prompt += "1. **[Book Title]** by [Author]\n";
+        prompt +=
+          "   [2 sentence description with an affirming phrase like 'You'll love...' or 'This one really stands out for...']\n\n";
+        prompt += "2. **[Book Title]** by [Author]\n";
+        prompt += "   [2 sentence description with a personal touch]\n\n";
+        prompt += "3. **[Book Title]** by [Author]\n";
+        prompt += "   [2 sentence description with enthusiasm]\n\n";
+        prompt +=
+          "[Short personalized closing line that encourages feedback]\n\n";
+        prompt +=
+          "IMPORTANT: Keep your entire response between 150-200 words total. Be conversational like you're talking to a friend you know well. No generic 'Hello there' or similar greetings - act like you're in the middle of a conversation.";
+
+        try {
+          const response = await fetch(
+            `${GEMINI_API_URL}?key=${GEMINI_API_KEY}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                  temperature: 0.7,
+                  maxOutputTokens: 450,
+                },
+              }),
+            }
+          );
+
+          const data = await response.json();
+
+          if (data.error) {
+            filterResult.innerHTML = `<p class="text-red-500">Error: ${data.error.message}</p>`;
+            return;
+          }
+
+          const reply = data.candidates[0].content.parts[0].text;
+
+          hideSpinner(filterResult);
+
+          const formattedReply = reply
+            .replace(
+              /\*\*(.*?)\*\*/g,
+              '<span class="font-bold text-[#19c37d]">$1</span>'
+            )
+            .replace(/\n\n/g, '<div class="my-4"></div>')
+            .replace(
+              /(\d+\.\s)/g,
+              '<span class="text-[#19c37d] font-bold">$1</span>'
+            )
+            .replace(/\n/g, "<br>");
+
+          filterResult.innerHTML = `
+                    <div class="animate-fade-in">
+                        <h3 class="text-xl font-bold mb-4 text-white">Recommended Books</h3>
+                        <div class="bg-[#444654] rounded-lg p-6 text-left max-w-2xl mx-auto">
+                            ${formattedReply}
+                        </div>
+                    </div>`;
+        } catch (error) {
+          hideSpinner(filterResult);
+          filterResult.innerHTML = `<p class="text-red-500">Error: ${error.message}</p>`;
+        }
+      });
+
+      function appendBubble(text, sender) {
+        const bubble = document.createElement("div");
+        bubble.className = `chat-bubble ${sender}`;
+
+        const content = document.createElement("div");
+        content.className = "chat-bubble-content";
+
+        if (sender === "bot") {
+          content.innerHTML = "";
+          bubble.appendChild(content);
+          chatLog.appendChild(bubble);
+          scrollToBottom();
+
+          const typewriterEffect = (text, i = 0) => {
+            if (i < text.length) {
+              content.innerHTML = text
+                .substring(0, i + 1)
+                .replace(/\n/g, "<br>")
+                .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+                .replace(/\*(.*?)\*/g, "<em>$1</em>");
+
+              setTimeout(() => typewriterEffect(text, i + 1), 10);
+              scrollToBottom();
+            }
+          };
+
+          setTimeout(() => typewriterEffect(text), 300);
+        } else {
+          content.innerHTML = text;
+          bubble.appendChild(content);
+          chatLog.appendChild(bubble);
+          scrollToBottom();
+        }
+      }
+
+      const faqs = [
+        "Suggest a book like 'The Lord of the Rings'",
+        "What are the best mystery novels of 2024?",
+        "Recommend me a book that will make me cry",
+        "Good fantasy books for teenagers?",
+        "What should I read if I loved 'Pride and Prejudice'?",
+        "Books about space exploration",
+        "Recommend a short read I can finish in a weekend",
+        "What are the most influential business books?",
+        "Books that will help me learn about history",
+        "What should I read to understand philosophy?",
+        "Books with strong female protagonists",
+        "Modern classics everyone should read",
+        "Uplifting books for when I'm feeling down",
+        "Page-turners that I won't be able to put down",
+        "Books that will make me laugh out loud",
+      ];
+
+      function getRandomItems(array, count) {
+        const shuffled = array.slice(0).sort(() => 0.5 - Math.random());
+        return shuffled.slice(0, count);
+      }
+
+      let typingTimeout;
+      let conversationInProgress = false;
+
+      chatForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const userMessage = chatInput.value.trim();
+
+        if (!userMessage) return;
+
+        appendBubble(userMessage, "user");
+        chatInput.value = "";
+
+        sendBtn.disabled = true;
+
+        const typingBubble = document.createElement("div");
+        typingBubble.className = "chat-bubble bot";
+        const typingContent = document.createElement("div");
+        typingContent.className = "chat-bubble-content";
+        typingContent.innerHTML =
+          '<div class="typing-indicator"><span></span><span></span><span></span></div>';
+        typingBubble.appendChild(typingContent);
+        chatLog.appendChild(typingBubble);
+        scrollToBottom();
+
+        if (isGreeting(userMessage) && !conversationInProgress) {
+          conversationInProgress = true;
+          setTimeout(() => {
+            chatLog.removeChild(typingBubble);
+            appendBubble(
+              "Hello! I'm BookieBoy, your AI book recommendation assistant. How can I help you find your next great read?",
+              "bot"
+            );
+            sendBtn.disabled = false;
+          }, 1000);
+          return;
+        }
+
+        if (!GEMINI_API_KEY) {
+          chatLog.removeChild(typingBubble);
+          appendBubble("Error: API Key is required to use the chatbot.", "bot");
+          sendBtn.disabled = false;
+          return;
+        }
+
+        try {
+          conversationInProgress = true;
+
+          let prompt =
+            "You are BookieBoy, an AI assistant specialized in book recommendations, but you can also answer general questions. ";
+          prompt +=
+            "First determine if the user's query is about books/reading or something else entirely. ";
+          prompt +=
+            "If the query is about books or reading, provide relevant book recommendations or information. ";
+          prompt +=
+            "If the query is about something else (like general knowledge, math, coding, etc.), answer appropriately WITHOUT trying to relate it to books. ";
+          prompt +=
+            "For example, if asked 'what is 2+2?', just answer '4' without trying to recommend math books. ";
+          prompt +=
+            "If asked about coding, weather, news, etc., respond directly to that topic without book recommendations. ";
+          prompt += "You're in the middle of a conversation with a user. ";
+          prompt +=
+            "Respond conversationally and naturally - DO NOT start with 'Hello' or generic greetings since you're already talking. ";
+          prompt +=
+            "IMPORTANT: Keep your responses between 150-200 words total. ";
+          prompt +=
+            "Be conversational, helpful, and directly address what the user is asking about. ";
+          prompt +=
+            "Only recommend books if that's what the user is actually asking for. ";
+          prompt += "The user says: " + userMessage;
+
+          const response = await fetch(
+            `${GEMINI_API_URL}?key=${GEMINI_API_KEY}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                  temperature: 0.8,
+                  maxOutputTokens: 450,
+                },
+              }),
+            }
+          );
+
+          const data = await response.json();
+
+          if (data.error) {
+            chatLog.removeChild(typingBubble);
+            appendBubble(`Error: ${data.error.message}`, "bot");
+            sendBtn.disabled = false;
+            return;
+          }
+
+          const reply = data.candidates[0].content.parts[0].text;
+
+          chatLog.removeChild(typingBubble);
+          appendBubble(reply, "bot");
+        } catch (error) {
+          chatLog.removeChild(typingBubble);
+          appendBubble(`Error: ${error.message}`, "bot");
+        } finally {
+          sendBtn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

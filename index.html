@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BookieBoy - Your Personal Book Recommendation Assistant</title>
+    <!-- Immediately apply theme before any content loads to prevent flash -->
+    <script>
+      // Consistent theme handling across all pages
+      (function () {
+        const savedTheme =
+          localStorage.getItem("theme") ||
+          localStorage.getItem("darkMode") ||
+          localStorage.getItem("bookieboyTheme");
+        const isDark = savedTheme === "dark" || savedTheme === "true";
+        document.documentElement.classList.toggle("dark", isDark);
+        document.querySelector("html").classList.toggle("dark", isDark);
+        if (isDark) {
+          document.body
+            ? document.body.classList.add("dark")
+            : window.addEventListener("DOMContentLoaded", () =>
+                document.body.classList.add("dark")
+              );
+        } else {
+          document.body
+            ? document.body.classList.remove("dark")
+            : window.addEventListener("DOMContentLoaded", () =>
+                document.body.classList.remove("dark")
+              );
+        }
+      })();
+    </script>
+    <!-- Remix icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css"
+      rel="stylesheet"
+    />
+    <!-- Google Fonts: Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Shared CSS -->
+    <link rel="stylesheet" href="css/styles.css" />
+    <!-- Shared Theme Script -->
+    <script src="js/shared_theme.js"></script>
+    <style>
+      /* Page-specific styles that are not in the shared CSS */
+      /* Hero animations */
+      @keyframes float {
+        0% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-15px);
+        }
+        100% {
+          transform: translateY(0px);
+        }
+      }
+
+      .floating-book {
+        animation: float 4s ease-in-out infinite;
+      }
+
+      .floating-book:nth-child(2) {
+        animation-delay: 1s;
+      }
+
+      .floating-book:nth-child(3) {
+        animation-delay: 2s;
+      }
+
+      /* Feature card */
+      .feature-card {
+        background: var(--dark-bg-secondary);
+        border-radius: 16px;
+        padding: 24px;
+        transition: all 0.3s ease;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-8px);
+      }
+
+      body:not(.dark) .feature-card {
+        background: var(--light-bg-secondary);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+
+      /* Icon circle */
+      .icon-circle {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: var(--primary-green);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+      }
+
+      .icon-circle i {
+        font-size: 28px;
+        color: white;
+      }
+
+      /* Dark mode specific variables */
+      :root {
+        --dark-bg-secondary: #444654;
+        --dark-text: #ffffff;
+        --dark-text-secondary: #c1c1c1;
+        --dark-border: #565869;
+      }
+
+      /* Light mode specific variables */
+      body:not(.dark) {
+        --light-bg-secondary: #f0f0f5;
+        --light-text: #374151;
+        --light-text-secondary: #6b7280;
+      }
+
+      /* Theme toggle animation */
+      #themeToggle {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--dark-bg-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+      }
+
+      body:not(.dark) #themeToggle {
+        background: var(--light-bg-secondary);
+      }
+
+      #themeToggle i {
+        font-size: 20px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        color: #ffffff;
+      }
+
+      body:not(.dark) #themeToggle i {
+        color: #1a1a1a;
+      }
+
+      #themeToggle i.ri-sun-line {
+        animation: rotateIcon 0.5s ease forwards;
+      }
+
+      #themeToggle i.ri-moon-line {
+        animation: rotateIcon 0.5s ease forwards;
+      }
+
+      @keyframes rotateIcon {
+        0% {
+          transform: rotate(0) scale(0.5);
+          opacity: 0;
+        }
+        100% {
+          transform: rotate(360deg) scale(1);
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="px-6 py-4 flex justify-between items-center">
+      <div class="flex items-center">
+        <h1 class="text-2xl font-bold mr-2">BookieBoy</h1>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="#features" class="text-sm md:text-base">Features</a>
+        <a href="#about" class="text-sm md:text-base">About</a>
+        <a href="#faq" class="text-sm md:text-base">FAQ</a>
+        <div class="ml-2 flex items-center gap-3">
+          <a href="login.php" class="secondary-btn py-2 px-4">Sign In</a>
+          <a href="#" onclick="guestLogin()" class="primary-btn py-2 px-4"
+            >Continue as Guest</a
+          >
+        </div>
+        <div id="themeToggle" class="theme-switch ml-2">
+          <i class="ri-sun-line"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section
+      class="container mx-auto px-6 py-12 md:py-24 flex flex-col md:flex-row items-center"
+    >
+      <div class="md:w-1/2 mb-10 md:mb-0">
+        <h1 class="text-4xl md:text-5xl font-bold mb-6">
+          Your AI-Powered Book Recommendation Assistant
+        </h1>
+        <p class="text-lg mb-8 opacity-80">
+          Discover your next favorite read with the help of BookieBoy, a
+          conversational AI that understands your literary tastes.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4">
+          <a href="chatbot.html" class="primary-btn">
+            <i class="ri-chat-1-line"></i>
+            Start Chatting
+          </a>
+          <a href="login.php" class="secondary-btn">
+            <i class="ri-book-line"></i>
+            Browse Library
+          </a>
+        </div>
+      </div>
+      <div class="md:w-1/2 flex justify-center relative h-60 md:h-96">
+        <!-- Floating books illustration -->
+        <div class="absolute floating-book">
+          <div
+            class="w-32 h-44 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg"
+          >
+            <i class="ri-book-3-line text-4xl text-white"></i>
+          </div>
+        </div>
+        <div class="absolute floating-book -ml-24 mt-10">
+          <div
+            class="w-32 h-44 bg-green-600 rounded-lg flex items-center justify-center shadow-lg"
+          >
+            <i class="ri-book-read-line text-4xl text-white"></i>
+          </div>
+        </div>
+        <div class="absolute floating-book ml-24 mt-16">
+          <div
+            class="w-32 h-44 bg-purple-600 rounded-lg flex items-center justify-center shadow-lg"
+          >
+            <i class="ri-book-2-line text-4xl text-white"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="bg-dark-bg-secondary py-16">
+      <div class="container mx-auto px-6">
+        <h2 class="text-3xl font-bold text-center mb-12">
+          What Can BookieBoy Do?
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <!-- Feature 1 -->
+          <div class="feature-card">
+            <div class="icon-circle">
+              <i class="ri-chat-heart-line"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-3">
+              Conversational Recommendations
+            </h3>
+            <p class="opacity-80">
+              Chat naturally about books and genres you love, and get
+              personalized recommendations based on your taste.
+            </p>
+          </div>
+
+          <!-- Feature 2 -->
+          <div class="feature-card">
+            <div class="icon-circle">
+              <i class="ri-filter-3-line"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-3">Advanced Filtering</h3>
+            <p class="opacity-80">
+              Use specific filters to narrow down book recommendations by genre,
+              length, mood, and more.
+            </p>
+          </div>
+
+          <!-- Feature 3 -->
+          <div class="feature-card">
+            <div class="icon-circle">
+              <i class="ri-lightbulb-line"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-3">Insightful Discussions</h3>
+            <p class="opacity-80">
+              Dive deeper into book themes, writing styles, and author
+              backgrounds with our knowledgeable AI assistant.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-16">
+      <div class="container mx-auto px-6">
+        <div class="flex flex-col md:flex-row items-center gap-12">
+          <div class="md:w-1/2">
+            <h2 class="text-3xl font-bold mb-6">About BookieBoy</h2>
+            <p class="mb-4 opacity-80">
+              BookieBoy is an AI-powered assistant designed to help book lovers
+              discover new titles tailored to their preferences.
+            </p>
+            <p class="mb-4 opacity-80">
+              Using advanced natural language processing, BookieBoy understands
+              your reading preferences and recommends books you'll genuinely
+              enjoy.
+            </p>
+            <p class="opacity-80">
+              Whether you're looking for your next beach read, a
+              thought-provoking novel, or something to make you laugh, BookieBoy
+              has you covered.
+            </p>
+          </div>
+          <div class="md:w-1/2">
+            <div class="bg-dark-bg-secondary p-8 rounded-xl">
+              <div class="flex gap-2 mb-4">
+                <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+              </div>
+              <div class="flex items-start gap-4 mb-4">
+                <div
+                  class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <i class="ri-user-line text-white"></i>
+                </div>
+                <div class="p-3 bg-blue-900 bg-opacity-30 rounded-lg">
+                  <p>I'm looking for a book similar to "The Night Circus"</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-4">
+                <div
+                  class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <i class="ri-robot-line text-white"></i>
+                </div>
+                <div class="p-3 bg-green-900 bg-opacity-30 rounded-lg">
+                  <p>
+                    If you enjoyed "The Night Circus," you might love "Caraval"
+                    by Stephanie Garber. It features a similar magical
+                    competition setting with beautiful prose and atmospheric
+                    worldbuilding. Another great option is "The Starless Sea" by
+                    Erin Morgenstern (same author as The Night Circus).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="bg-dark-bg-secondary py-16">
+      <div class="container mx-auto px-6">
+        <h2 class="text-3xl font-bold text-center mb-12">
+          Frequently Asked Questions
+        </h2>
+        <div class="max-w-3xl mx-auto">
+          <!-- FAQ Item -->
+          <div class="mb-6">
+            <h3 class="text-xl font-medium mb-2">
+              How does BookieBoy make recommendations?
+            </h3>
+            <p class="opacity-80">
+              BookieBoy uses AI to analyze your preferences, reading history,
+              and the specific qualities you're looking for in a book to make
+              personalized recommendations.
+            </p>
+          </div>
+
+          <!-- FAQ Item -->
+          <div class="mb-6">
+            <h3 class="text-xl font-medium mb-2">
+              Can BookieBoy recommend books in specific genres?
+            </h3>
+            <p class="opacity-80">
+              Absolutely! BookieBoy can recommend books across all genres, from
+              fantasy and sci-fi to romance, literary fiction, mystery, and
+              non-fiction.
+            </p>
+          </div>
+
+          <!-- FAQ Item -->
+          <div class="mb-6">
+            <h3 class="text-xl font-medium mb-2">Is BookieBoy free to use?</h3>
+            <p class="opacity-80">
+              Yes, BookieBoy is completely free to use during our beta phase. We
+              may introduce premium features in the future.
+            </p>
+          </div>
+
+          <!-- FAQ Item -->
+          <div>
+            <h3 class="text-xl font-medium mb-2">
+              Can I use BookieBoy on my mobile device?
+            </h3>
+            <p class="opacity-80">
+              Yes! BookieBoy is designed to work seamlessly on both desktop and
+              mobile devices.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-16">
+      <div class="container mx-auto px-6 text-center">
+        <h2 class="text-3xl font-bold mb-6">
+          Ready to Find Your Next Great Read?
+        </h2>
+        <p class="text-lg mb-8 opacity-80 max-w-2xl mx-auto">
+          Start chatting with BookieBoy today and discover books tailored to
+          your unique reading preferences.
+        </p>
+        <a href="chatbot.html" class="primary-btn">
+          <i class="ri-chat-1-line"></i>
+          Start Chatting Now
+        </a>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark-bg-secondary py-8">
+      <div class="container mx-auto px-6">
+        <div class="flex flex-col md:flex-row justify-between items-center">
+          <div class="mb-4 md:mb-0">
+            <h2 class="text-xl font-bold">BookieBoy</h2>
+            <p class="text-sm opacity-60">
+              Your AI book recommendation assistant
+            </p>
+          </div>
+          <div class="flex gap-6">
+            <a href="#" class="opacity-60 hover:opacity-100 transition-opacity"
+              ><i class="ri-twitter-x-line text-xl"></i
+            ></a>
+            <a href="#" class="opacity-60 hover:opacity-100 transition-opacity"
+              ><i class="ri-instagram-line text-xl"></i
+            ></a>
+            <a href="#" class="opacity-60 hover:opacity-100 transition-opacity"
+              ><i class="ri-facebook-circle-line text-xl"></i
+            ></a>
+          </div>
+        </div>
+        <div class="border-t border-gray-700 mt-6 pt-6 text-center">
+          <p class="text-sm opacity-60">
+            &copy; 2025 BookieBoy. All rights reserved.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Shared JavaScript -->
+    <script src="js/scripts.js"></script>
+    <!-- Fix for theme toggle -->
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const themeToggle = document.getElementById("themeToggle");
+        if (themeToggle) {
+          themeToggle.addEventListener("click", function () {
+            const isDark = document.documentElement.classList.contains("dark");
+            document.documentElement.classList.toggle("dark");
+            document.body.classList.toggle("dark");
+
+            // First remove the icon, then add the new one to trigger animation
+            const icon = themeToggle.querySelector("i");
+            icon.className = "";
+
+            // Use setTimeout to ensure the animation is triggered
+            setTimeout(() => {
+              icon.className = isDark ? "ri-moon-line" : "ri-sun-line";
+            }, 10);
+
+            localStorage.setItem("theme", isDark ? "light" : "dark");
+          });
+        }
+      });
+    </script>
+    <!-- JavaScript for guest login -->
+    <script>
+      function guestLogin() {
+        // Generate a guest name
+        const guestName = "Guest_" + Math.random().toString(36).substr(2, 9);
+
+        // Store in session storage
+        sessionStorage.setItem("username", guestName);
+        sessionStorage.setItem("isGuest", "true");
+
+        // Setup guest login via PHP session
+        fetch("login_handler.php", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            uid: "guest_" + Math.random().toString(36).substring(2, 15),
+            displayName: guestName,
+            isGuest: true,
+          }),
+        })
+          .then((response) => {
+            if (response.ok) {
+              // Redirect to library search page
+              window.location.href = "library_search.php";
+            } else {
+              console.error("Failed to set guest session");
+              // Fallback direct redirect
+              window.location.href = "library_search.php";
+            }
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            // Fallback direct redirect
+            window.location.href = "library_search.php";
+          });
+
+        return false; // Prevent default anchor behavior
+      }
+    </script>
+  </body>
+</html>
